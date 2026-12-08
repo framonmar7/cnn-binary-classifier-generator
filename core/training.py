@@ -18,11 +18,11 @@ def get_callbacks():
 
 def train_head(model, datagen, x_train, y_train, x_val, y_val):
     print("🔧 Training classification head...")
-    preprocess_input = get_preprocessing_function(BASE_MODEL_NAME)
+
     model.fit(
         datagen.flow(x_train, y_train, batch_size=BATCH_SIZE),
         epochs=INITIAL_EPOCHS,
-        validation_data=(preprocess_input(x_val.astype(np.float32)), y_val),
+        validation_data=(x_val, y_val),
         steps_per_epoch=int(np.ceil(len(x_train) / BATCH_SIZE)),
         callbacks=get_callbacks(),
         verbose=VERBOSE
@@ -30,10 +30,10 @@ def train_head(model, datagen, x_train, y_train, x_val, y_val):
 
 def fine_tune(model, datagen, x_train, y_train, x_val, y_val):
     print(f"🎯 Fine-tuning last {UNFROZEN_LAYERS} layers of base model...")
-    preprocess_input = get_preprocessing_function(BASE_MODEL_NAME)
 
     base_model = model.layers[0]
     base_model.trainable = True
+
     for layer in base_model.layers[:-UNFROZEN_LAYERS]:
         layer.trainable = False
 
@@ -46,13 +46,16 @@ def fine_tune(model, datagen, x_train, y_train, x_val, y_val):
     model.fit(
         datagen.flow(x_train, y_train, batch_size=BATCH_SIZE),
         epochs=FINE_TUNE_EPOCHS,
-        validation_data=(preprocess_input(x_val.astype(np.float32)), y_val),
+        validation_data=(x_val, y_val),
         steps_per_epoch=int(np.ceil(len(x_train) / BATCH_SIZE)),
         callbacks=get_callbacks(),
         verbose=VERBOSE
     )
 
 def train_model(model, datagen, train_images, train_labels, test_images, test_labels):
-    train_head(model, datagen, train_images, train_labels, test_images, test_labels)
-    fine_tune(model, datagen, train_images, train_labels, test_images, test_labels)
+    preprocess_input = get_preprocessing_function(BASE_MODEL_NAME)
+    validation_images = preprocess_input(test_images.astype(np.float32))
+
+    train_head(model, datagen, train_images, train_labels, validation_images, test_labels)
+    fine_tune(model, datagen, train_images, train_labels, validation_images, test_labels)
     
