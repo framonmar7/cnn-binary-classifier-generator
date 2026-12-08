@@ -32,8 +32,8 @@ def load_images_and_labels(df):
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         images.append(image)
         labels.append(row['label'])
-    images = np.array(images).astype(np.float32)
-    labels = np.array(labels).astype(np.float32)
+    images = np.array(images, dtype=np.uint8)
+    labels = np.array(labels, dtype=np.float32)
     return images, labels
 
 def load_dataset(pos_dir, neg_dir):
