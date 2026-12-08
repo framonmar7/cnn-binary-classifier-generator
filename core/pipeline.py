@@ -11,7 +11,6 @@ def run():
         test_images, test_labels = load_dataset(TEST_POS_DIR, TEST_NEG_DIR)
 
         datagen = create_dynamic_aug_datagen()
-        datagen.fit(train_images)
 
         model = build_model()
 
